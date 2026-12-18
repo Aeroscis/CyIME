@@ -80,6 +80,13 @@ class FrenchElisionCompletionTest {
         assertEquals("l'homme", suggest("lhomme").first())
         assertEquals("d'accord", suggest("daccord").first())
         assertEquals("qu'il", suggest("quil").first())
+        // 词表里有同形的专名（Jaime、José）和更常用的带重音词（utilisé），仍按原拼写补。
+        assertEquals("j'aime", suggest("jaime").first())
+        assertEquals("j'utilise", suggest("jutilise").first())
+        assertEquals("j'accepte", suggest("jaccepte").first())
+        assertEquals("j'oublie", suggest("joublie").first())
+        assertEquals("j'écoute", suggest("jecoute").first())
+        assertEquals("j'ose", suggest("jose").first())
         assertEquals(listOf("c'est", "c'était"), suggest("c").take(2))
         // 本来就是词的照旧给正常补全，不拆。
         assertFalse("l'a" in suggest("la"))

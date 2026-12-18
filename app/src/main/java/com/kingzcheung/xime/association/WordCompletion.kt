@@ -73,12 +73,15 @@ internal class WordLexicon(private val words: List<String>) {
         val key = fold(typed)
         val lower = typed.lowercase()
         var position = lowerBound(key)
+        var accented: String? = null
         while (position < keys.size && keys[position] == key) {
             val word = words[byKey[position]]
-            if (keepsTypedAccents(lower, word.lowercase())) return cased(word, typed)
+            // 原样（不分大小写）就是这个拼写时先用它：utilise 不能因为 utilisé 更常用就补成 utilisé。
+            if (word.lowercase() == lower) return cased(word, typed)
+            if (accented == null && keepsTypedAccents(lower, word.lowercase())) accented = word
             position++
         }
-        return null
+        return accented?.let { cased(it, typed) }
     }
 
     /**

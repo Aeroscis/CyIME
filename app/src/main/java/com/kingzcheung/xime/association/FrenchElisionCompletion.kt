@@ -21,7 +21,9 @@ internal object FrenchElisionCompletion {
     suspend fun complete(typed: String, limit: Int, lookup: suspend (String, Boolean) -> List<String>): List<String> {
         if (typed.isEmpty() || limit <= 0) return emptyList()
         val whole = lookup(typed, true)
-        val isWord = whole.firstOrNull()?.let { WordLexicon.fold(it) == WordLexicon.fold(typed) } == true
+        // 只看拼写本身是词（la、le、cet、quelle）；词表里的专名 Jaime、José 和带重音的变体
+        // 不算打的原词，jaime 仍要补 j'aime，jose 仍要补 j'ose。
+        val isWord = whole.firstOrNull() == typed
         val normal = if (isWord) whole.drop(1) else whole
         val elided = if (isWord) emptyList() else elided(typed, lookup)
         if (elided.isEmpty()) return normal.filter { it != typed }.take(limit)
